@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   getNextIconRotation,
   getNextManualTheme,
+  getNextThemePreference,
   getThemeStorageAction,
   parseStoredTheme,
   resolveTheme,
@@ -27,6 +28,12 @@ test('resolveTheme follows OS preference when set to system and honors manual ov
 test('getNextManualTheme flips from currently resolved theme', () => {
   assert.equal(getNextManualTheme('light'), 'dark');
   assert.equal(getNextManualTheme('dark'), 'light');
+});
+
+test('getNextThemePreference cycles system -> light -> dark -> system', () => {
+  assert.equal(getNextThemePreference('system'), 'light');
+  assert.equal(getNextThemePreference('light'), 'dark');
+  assert.equal(getNextThemePreference('dark'), 'system');
 });
 
 test('getNextIconRotation adds 180 degrees only when resolved theme changes', () => {

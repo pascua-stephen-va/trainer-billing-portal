@@ -27,11 +27,19 @@ export function resolveTheme(
 }
 
 /**
- * Computes the next manual override when the user clicks the theme toggle button.
- * Always flips away from the currently visible resolved theme.
+ * Computes the next manual override when toggling directly between light and dark.
  */
 export function getNextManualTheme(currentResolved: ResolvedTheme): 'light' | 'dark' {
   return currentResolved === 'dark' ? 'light' : 'dark';
+}
+
+/**
+ * Cycles through the 3 theme modes in order: system -> light -> dark -> system.
+ */
+export function getNextThemePreference(current: ThemePreference): ThemePreference {
+  if (current === 'system') return 'light';
+  if (current === 'light') return 'dark';
+  return 'system';
 }
 
 /**

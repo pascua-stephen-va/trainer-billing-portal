@@ -43,7 +43,7 @@ import { RemittanceAndQrCard } from './components/RemittanceAndQrCard';
 import { QrCropperModal } from './components/QrCropperModal';
 import { InvoicePreview } from './components/InvoicePreview';
 import { InvoiceHistoryDrawer } from './components/InvoiceHistoryDrawer';
-import { ThemeToggle } from './components/ThemeToggle';
+import { Footer } from './components/Footer';
 import { useThemePreference } from './hooks/useThemePreference';
 
 const DRAFT_STORAGE_KEY = 'va-l3-trainer-billing-draft-v2';
@@ -148,7 +148,7 @@ export default function App() {
   const demoQr = useMemo(() => generateDemoQrDataUrl(), []);
   const [state, setState] = useState<BillingState>(() => loadInitialBillingState(demoQr));
   const [history, setHistory] = useState<SavedInvoiceRecord[]>(() => loadInitialHistory());
-  const { preference: themePreference, resolvedTheme, toggleTheme, resetToSystem } =
+  const { preference: themePreference, resolvedTheme, cycleTheme } =
     useThemePreference();
   const [mobileTab, setMobileTab] = useState<'editor' | 'preview'>('editor');
   const [isCropperOpen, setIsCropperOpen] = useState(false);
@@ -577,7 +577,7 @@ export default function App() {
 
   const handlePrint = () => {
     const previousTitle = document.title;
-    document.title = `${effectiveInvoiceNumber} - Trainer Statement of Account`;
+    document.title = `${effectiveInvoiceNumber} - VibeBill Statement of Account`;
     const restoreTitle = () => {
       document.title = previousTitle;
       window.removeEventListener('afterprint', restoreTitle);
@@ -589,9 +589,14 @@ export default function App() {
 
   return (
     <div id="top" className="print-layout-root min-h-screen flex flex-col">
-      <TopBar onPrint={handlePrint} />
+      <TopBar
+        onPrint={handlePrint}
+        themePreference={themePreference}
+        resolvedTheme={resolvedTheme}
+        onCycleTheme={cycleTheme}
+      />
 
-      {/* Workspace Sub-Toolbar (Program Context, Theme Switcher, History, Save Draft, Reset) */}
+      {/* Workspace Sub-Toolbar (Program Context, History, Save Draft, Reset) */}
       <div className="no-print border-b border-[var(--md-outline-variant)]/50 bg-[var(--md-surface-container-low)]/75">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
@@ -606,15 +611,7 @@ export default function App() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-            {/* Tactile Framer Motion Theme Toggle (Auto OS Detection + Manual Override) */}
-            <ThemeToggle
-              preference={themePreference}
-              resolvedTheme={resolvedTheme}
-              onToggle={toggleTheme}
-              onResetToSystem={resetToSystem}
-            />
-
+          <div className="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
             <div className="inline-flex items-center gap-1.5">
               <button
                 type="button"
@@ -782,6 +779,8 @@ export default function App() {
           </div>
         </div>
       </main>
+
+      <Footer resolvedTheme={resolvedTheme} />
 
       {/* Smart QR Ph Cropper Modal */}
       <QrCropperModal

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   THEME_STORAGE_KEY,
   getNextManualTheme,
+  getNextThemePreference,
   getThemeStorageAction,
   parseStoredTheme,
   resolveTheme,
@@ -97,6 +98,10 @@ export function useThemePreference() {
     });
   }, []);
 
+  const cycleTheme = useCallback(() => {
+    setPreference((prevPref) => getNextThemePreference(prevPref));
+  }, []);
+
   const resetToSystem = useCallback(() => {
     setPreference('system');
   }, []);
@@ -106,6 +111,7 @@ export function useThemePreference() {
     resolvedTheme,
     isSystem,
     toggleTheme,
+    cycleTheme,
     resetToSystem,
   };
 }
